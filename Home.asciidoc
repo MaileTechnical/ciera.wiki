@@ -1,0 +1,5 @@
+=== Maile Technical Fork of Ciera
+
+- The main user's guide for Ciera is link:https://github.com/xtuml/ciera/wiki/Guide/[here].
+- This wiki (within the Maile Technical Ciera repository) covers features that are 
+not yet in the Ciera mainline (the xtuml Ciera repository).
