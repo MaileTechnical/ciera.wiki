@@ -29,9 +29,9 @@ Also, add the following to the `features.mark` file:
 
 Interface,GenerateMessageClasses
 
-The message classes will be generated in a child package under the `interfaces` package, named as the interface, but in lower case.
+The message classes are generated in a child package under the `interfaces` package, named as the interface, in lower case.
  ex:
-interfaces.timecontrol
+ interfaces.timecontrol
 
 
 === Spring WebSocket Port
