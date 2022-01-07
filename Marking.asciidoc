@@ -5,7 +5,6 @@
 If port messages are to be sent to non-Ciera-generated code - JavaScript+HTML browser-based clients, for example - message parameters may be passed as key-value pairs, allowing data items to be retrieved by key value without positional knowledge. To configure an interface to serialize port messages in this way, add the following to your `application.mark` file:
 
  <path>,Serialize,Interface,Serialize 
-
  ex:
  Interfaces::Foo,Serialize,Interface,Serialize
 
@@ -20,8 +19,7 @@ Interface,Serialize
 
 The widely-used Spring framework requires a simple message class for each interface message flowing between a browser-based client and a servlet-wrapped application. This marking provides for for these classes to be generated  To configure an interface to generate message classes, add the following to your `application.mark` file:
 
-*,GenerateMessageClasses,Interface,<name>
-
+ *,GenerateMessageClasses,Interface,<name>
  ex:
  *,GenerateMessageClasses,Interface,ITimeControl
 
