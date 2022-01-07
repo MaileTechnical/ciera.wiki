@@ -13,7 +13,7 @@ including the project name).
 
 Also, add the following to the `features.mark` file:
 
-Interface,Serialize
+ Interface,Serialize
 
 === Generate Message Classes
 
