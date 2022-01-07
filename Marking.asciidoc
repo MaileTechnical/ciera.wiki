@@ -17,23 +17,24 @@ Interface,Serialize
 
 === Generate Message Classes
 
-The widely-used Spring framework requires a simple message class for each interface message flowing between a browser-based client and a servlet-wrapped application. This marking provides for for these classes to be generated  To configure an interface to generate message classe, add the following to your `application.mark` file:
+The widely-used Spring framework requires a simple message class for each interface message flowing between a browser-based client and a servlet-wrapped application. This marking provides for for these classes to be generated  To configure an interface to generate message classes, add the following to your `application.mark` file:
 
-*,GenerateMessageClasses,Interface,<path>
+*,GenerateMessageClasses,Interface,<name>
  ex:
 *,GenerateMessageClasses,Interface,ITimeControl
 
-where `<path>` is the double colon delimited path to the interface (not
-including the project name).
+where `<name>` identifies the interface for which port messages are to be serialized.
 
 Also, add the following to the `features.mark` file:
 
 Interface,GenerateMessageClasses
 
-The message classes will be generated in a package immediately under the `interfaces` package, named as the interface, but in lower case.
+The message classes will be generated in a child package under the `interfaces` package, named as the interface, but in lower case.
 ex:
 interfaces.timecontrol
 
 
 === Spring WebSocket Port
+
+In work.
 
