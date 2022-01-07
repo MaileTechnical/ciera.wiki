@@ -30,7 +30,7 @@ Also, add the following to the `features.mark` file:
 Interface,GenerateMessageClasses
 
 The message classes will be generated in a child package under the `interfaces` package, named as the interface, but in lower case.
-ex:
+ ex:
 interfaces.timecontrol
 
 
