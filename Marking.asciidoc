@@ -7,6 +7,7 @@ If port messages are to be sent to non-Ciera-generated code - JavaScript+HTML br
  <path>,Serialize,Interface,Serialize 
  ex:
  Interfaces::Foo,Serialize,Interface,Serialize
+
 where `<path>` is the double colon delimited path to the interface (not
 including the project name).
 
@@ -21,6 +22,7 @@ The widely-used Spring framework requires a simple message class for each interf
  *,GenerateMessageClasses,Interface,<name>
  ex:
  *,GenerateMessageClasses,Interface,ITimeControl
+
 where `<name>` identifies the interface for which port messages are to be serialized.
 
 Also, add the following to the `features.mark` file:
