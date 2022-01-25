@@ -35,7 +35,38 @@ The message classes are generated in a child package under the `interfaces` pack
  interfaces.timecontrol
 
 
-=== Spring WebSocket Port
+=== Spring application and WebSocket support
 
-In work.
+An application may be configured as a Spring servlet by giving the `ApplicationNature` mark the value "SpringApplication".
+
+ ex:
+ *,ApplicationNature,*,SpringApplication
+
+A port may be marked with `PortType` value "SpringWebSocket" in the context of a Spring servlet.
+
+The port should then be given an connection name with the `EndPoint` mark and a subscription topic for to-client messages with the `SubscribeTopic` mark. The client should connect with the given connection name, using a preceding slash `/` and the suffix "-websocket", and subscribe using the given topic preceded with "/topic/".
+
+ ex:
+ Components::PayrollMgmt::USER,PortType,Port,SpringWebSocket
+ Components::PayrollMgmt::USER,EndPoint,Port,PilotPayroll
+ Components::PayrollMgmt::USER,SubscribeTopic,Port,HRuser
+
+The client should connect to the USER port as "/PilotPayroll-websocket" and expect messages sent to "/topic/HRuser".
+
+If desired, an optional message parameter may be named as the supplier of a topic refinement string using the `SubTopicParameter`mark.
+
+ ex:
+ Components::PayrollMgmt::USER,SubTopicParameter,Port,ClientName
+
+This client, subscribing to "/topic/HRuser/<myname>", will only receive messages having a parameter "ClientName" with a value matching "<myname>".
+
+
+To support these, add the following to the `features.mark` file:
+
+ Port,PortType
+ Port,SubscribeTopic
+ Port,SubTopicParameter
+ Port,EndPoint
+ *,ApplicationNature
+
 
