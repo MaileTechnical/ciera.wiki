@@ -44,9 +44,7 @@ An application may be configured as a Spring servlet by giving the `ApplicationN
 
 A port may be marked with `PortType` value "SpringWebSocket" in the context of a Spring servlet.
 
-A marked port may be given a connection name with the `EndPoint` mark and a subscription topic for to-client messages with the `SubscribeTopic` mark. 
-
-If not specified by marks, the default connection name is `<ApplicationName>_<PortName>`; the default subscription topic is the port name.
+A marked port must be given a connection name with the value of an `EndPoint` mark. A subscription topic for to-client messages should be specified with the `SubscribeTopic` mark. If not specified by mark the subscription topic defaults to the `EndPoint` mark value..
 
 The client should connect with the given connection name, using a preceding slash `/` and the suffix "-websocket", and subscribe using the given topic preceded with "/topic/".
 
@@ -57,7 +55,7 @@ The client should connect with the given connection name, using a preceding slas
 
 The client should connect to the USER port as "/PilotPayroll-websocket" and expect messages sent to "/topic/HRuser".
 
-If desired, an optional message parameter may be named as the supplier of a topic refinement string using the `SubTopicParameter`mark.
+If desired, an optional message parameter may be named as the supplier of a message-specific topic refinement string using the `SubTopicParameter`mark.
 
  ex:
  Components::PayrollMgmt::USER,SubTopicParameter,Port,ClientName
