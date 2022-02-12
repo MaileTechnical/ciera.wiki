@@ -2,18 +2,21 @@
 
 === Serialize Port Messages
 
-If port messages are to be sent to non-Ciera-generated code - JavaScript+HTML browser-based clients, for example - message parameters may be passed as key-value pairs, allowing data items to be retrieved by key value without positional knowledge. To configure an interface to serialize port messages in this way, add the following to your `application.mark` file:
+If port messages are to be sent to non-Ciera-generated code - JavaScript+HTML browser-based clients, for example - message parameters may be passed as key-value pairs, allowing data items to be retrieved by key value without positional knowledge. To configure a port to serialize messages in this way, add the following to your `application.mark` file:
 
- <path>,Serialize,Interface,Serialize 
+ <path>,SerializeMessages,Port,Serialize 
  ex:
- Interfaces::Foo,Serialize,Interface,Serialize
+ Components::Server::Clnt,SerializeMessages,Port,Serialize
 
-where `<path>` is the double colon delimited path to the interface (not
-including the project name).
+where `<path>` is the double colon delimited path to the port (not including the project name).
 
 Also, add the following to the `features.mark` file:
 
- Interface,Serialize
+ Port,SerializeMessages
+
+
+Note that multiple ports, both marked for serialization and not so marked may be formalized so the same interface definition. If any port is marked, an interface file will be generated with the suffix "_serial"; the marked port implementation will include an `import` of that file.
+
 
 === Generate Message Classes
 
