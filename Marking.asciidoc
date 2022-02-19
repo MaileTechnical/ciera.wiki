@@ -2,7 +2,7 @@
 
 === Serialize Port Messages
 
-If port messages are to be sent to non-Ciera-generated code - JavaScript+HTML browser-based clients, for example - message parameters may be passed as key-value pairs, allowing data items to be retrieved by key value without positional knowledge. To configure a port to serialize messages in this way, add the following to your `application.mark` file:
+If port messages are to be sent to non-Ciera-generated code - JavaScript+HTML browser-based clients, for example - message parameters may be passed as key-value pairs, allowing data items to be retrieved by key value without positional knowledge. To configure a port to serialize messages in this way, add the following to the `gen/application.mark` file:
 
  <path>,SerializeMessages,Port,Serialize 
  ex:
@@ -10,10 +10,11 @@ If port messages are to be sent to non-Ciera-generated code - JavaScript+HTML br
 
 where `<path>` is the double colon delimited path to the port (not including the project name).
 
-Also, add the following to the `features.mark` file:
+Also, add the following to the `gen/features.mark` file:
 
  Port,SerializeMessages
 
+Messages will be rendered as instances of JSON strings. Use the key `name' to retrieve message identification. Use the key `parameterData` to retrieve an embedded JSON array containing each serialized parameter data item with the parameter name as key.
 
 Note that multiple ports, both marked for serialization and not so marked may be formalized so the same interface definition. If any port is marked, an interface file will be generated with the suffix "_serial"; the marked port implementation will include an `import` of that file.
 
@@ -22,7 +23,7 @@ Note that multiple ports, both marked for serialization and not so marked may be
 
 The widely-used Spring framework requires a simple message class for each interface message flowing between a browser-based client and a servlet-wrapped application. This marking provides for these classes to be generated  To configure an interface to generate message classes, add the following to your `application.mark` file:
 
- *,GenerateMessageClasses,Interface,<name>
+ *,0,Interface,<name>
  ex:
  *,GenerateMessageClasses,Interface,ITimeControl
 
@@ -37,26 +38,31 @@ The message classes are generated in a child package under the `interfaces` pack
  ex:
  interfaces.timecontrol
 
+Note: generated message classes include a `messageName` data member which may be used to identify messages in client JavaScript, or similar. 
+While not generally necessary for messages sent from a client, where message mapping is sufficient, if the message class represents a simple `signal` with no data payload then this field should be used to avoid sending an otherwise empty message, which is not supported by Spring.
+
 
 === Spring application and WebSocket support
 
-An application may be configured as a Spring servlet by giving the `ApplicationNature` mark the value "SpringApplication".
+An application may be configured as a Spring servlet by giving the `ApplicationNature` mark the value "SpringApplication" in the application's `gen/application.mark` file.
 
  ex:
  *,ApplicationNature,*,SpringApplication
 
-A port may be marked with `PortType` value "SpringWebSocket" in the context of a Spring servlet.
+A port may be marked with `PortType` value "SpringWebSocket" in the context of a Spring servlet. A message class will be generated for each 
+client-to-server message. If a client-to-server message does not have parameter data, then the messageName field must be filled to avoid 
+sending an empty message. Server-to-client messages will be presented as an instance of a JSON string with a `messageName` key and a `payload` key which retrieves a JSON string containing parameter data keyed by name.
 
-A marked port must be given a connection name with the value of an `EndPoint` mark. A subscription topic for to-client messages should be specified with the `SubscribeTopic` mark. If not specified by mark the subscription topic defaults to the `EndPoint` mark value..
+A marked port must be given a connection name with the value of an `EndPoint` mark. A subscription topic for to-client messages should be specified with the `SubscribeTopic` mark if server-to-client messages are to be received. If not specified by mark, the subscription topic defaults to the `EndPoint` mark value.
 
-The client should connect with the given connection name, using a preceding slash `/` and the suffix "-websocket", and subscribe using the given topic preceded with "/topic/".
+The client should connect with the given connection name, using a preceding slash `/` and the suffix "-websocket", and, if required, subscribe using the provided topic string prefixed with "/topic/".
 
  ex:
- Components::PayrollMgmt::USER,PortType,Port,SpringWebSocket
+ Components::PayrollMgmt::USER,PortType,Port,SpringWebSocket 
  Components::PayrollMgmt::USER,EndPoint,Port,PilotPayroll
  Components::PayrollMgmt::USER,SubscribeTopic,Port,HRuser
 
-The client should connect to the USER port as "/PilotPayroll-websocket" and expect messages sent to "/topic/HRuser".
+The client should connect to the USER port as "/PilotPayroll-websocket" and expect to receive messages sent to "/topic/HRuser".
 
 If desired, an optional message parameter may be named as the supplier of a message-specific topic refinement string using the `SubTopicParameter`mark.
 
@@ -66,7 +72,7 @@ If desired, an optional message parameter may be named as the supplier of a mess
 This client, subscribing to "/topic/HRuser/<myname>", will only receive messages having a parameter "ClientName" with a value matching "<myname>".
 
 
-To support these, add the following to the `features.mark` file:
+To support these capabilities, add the following to the application's `gen/features.mark` file:
 
  Port,PortType
  Port,SubscribeTopic
