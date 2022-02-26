@@ -1,24 +1,5 @@
 == Marking
 
-=== Serialize Port Messages
-
-If port messages are to be sent to non-Ciera-generated code - JavaScript+HTML browser-based clients, for example - message parameters may be passed as key-value pairs, allowing data items to be retrieved by key value without positional knowledge. To configure a port to serialize messages in this way, add the following to the `gen/application.mark` file:
-
- <path>,SerializeMessages,Port
- ex:
- Components::Server::Clnt,SerializeMessages,Port
-
-where `<path>` is the double colon delimited path to the port (not including the project name).
-
-Also, add the following to the `gen/features.mark` file:
-
- Port,SerializeMessages
-
-Messages will be rendered as instances of JSON strings. Use the key `name` to retrieve message identification. Use the key `parameterData` to retrieve an embedded JSON array containing each serialized parameter data item with the parameter name as key.
-
-Note that multiple ports, both marked for serialization and not so marked may be formalized with the same interface definition. If any such port is marked for serialization, a single interface file will be generated with the suffix "_serial"; any so marked port implementation will include an `import` of that file.
-
-
 === Generate Message Classes
 
 The widely-used Spring framework requires a simple message class for each interface message flowing between a browser-based client and a servlet-wrapped application. This marking provides for these classes to be generated  To configure a port for message class generation, add the following to the `/gen/application.mark` file:
@@ -47,18 +28,21 @@ Note that use of this marking is not restricted to Spring framework context.
 
 === Spring application and WebSocket support
 
-An application may be configured as a Spring servlet by giving the `ApplicationNature` mark the value "SpringApplication" in the application's `gen/application.mark` file.
+Using several markings, an application may be configured to act as a Spring servlet supporting browser-based clients:
+
+ Clients connect to a named `endpoint` and can then send messages to named destinations provided by marked xtUML ports.
+ Clients can receive messages from the servlet by providing a subscription `topic` which serves to filter messages of interest.
+
+The application is configured by giving the `ApplicationNature` mark the value "SpringApplication" in the application's `gen/application.mark` file. 
 
  ex:
  *,ApplicationNature,*,SpringApplication
 
-A port may be marked with `PortType` value "SpringWebSocket" in the context of a Spring servlet. A message class will be generated for each 
-client-to-server message. If a client-to-server message does not have parameter data, then the messageName field must be filled to avoid 
-sending an empty message. Server-to-client messages will be presented as an instance of a JSON string with a `messageName` key and a `payload` key which retrieves a JSON string containing parameter data keyed by name.
+A port may be marked with `PortType` value "SpringWebSocket" in the context of a Spring servlet. A marked port must be given a connection name with the value of an `EndPoint` mark. A message class will be generated for each message defined in the interface to which the port is formalized. For messages to be received by the servlet a `destination` will be generated of the form `/app/<messageName>`; this destination must be specified in the client's 'send' code. If any client-to-server message does not have parameter data defined, then, when sending, the messageName field must be filled to avoid sending an empty message. 
 
-A marked port must be given a connection name with the value of an `EndPoint` mark. A subscription topic for to-client messages should be specified with the `SubscribeTopic` mark if server-to-client messages are to be received. If not specified by mark, the subscription topic defaults to the `EndPoint` mark value.
+Server-to-client messages are generated with a destination topic defined by marking and are presented as an instance of a JSON object with a `messageName` key and a `payload` key which retrieves a JSON string containing parameter data keyed by the defined name of each message parameter. A subscription topic, which filters received messages, should be specified with the `SubscribeTopic` mark if any server-to-client messages are to be received. If not specified by mark, the subscription topic defaults to the `EndPoint` mark value.
 
-The client should connect with the given connection name, using a preceding slash `/` and the suffix "-websocket", and, if required, subscribe using the provided topic string prefixed with "/topic/".
+The client will connect to the servlet with the given connection name, using a preceding slash `/` and the suffix "-websocket", and, if required, subscribe to  using the provided topic string prefixed with "/topic/".
 
  ex:
  Components::PayrollMgmt::USER,PortType,Port,SpringWebSocket 
@@ -74,13 +58,16 @@ If desired, an optional message parameter may be named as the supplier of a mess
 
 This client, subscribing to "/topic/HRuser/<myname>", will only receive messages having a parameter "ClientName" with a value matching "<myname>".
 
-
+If different marked ports are formalized with interfaces that happen to have messages with the same name that are used in a client-to-server direction, then the message broker requires that the destinations be differentiated. A port `MappingSuffix` mark will specify a suffix string that will be appended to all generated destination annotations for that port's message receptors.  That suffix must be appended to the message name when a client sends any message destined for the marked port
+ 
 To support these capabilities, add the following to the application's `gen/features.mark` file:
 
  Port,PortType
  Port,SubscribeTopic
  Port,SubTopicParameter
  Port,EndPoint
+ Port,MappingSuffix
  *,ApplicationNature
 
+Note: the various identifier strings - endpoint, subscription topic, etc - used in client code must exactly match those generated from the marking values.In case of difficulty, the generated code should be carefully examined. Pay particular attention to extraneous `/` characters.
 
