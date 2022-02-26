@@ -58,7 +58,13 @@ If desired, an optional message parameter may be named as the supplier of a mess
 
 This client, subscribing to "/topic/HRuser/<myname>", will only receive messages having a parameter "ClientName" with a value matching "<myname>".
 
-If different marked ports are formalized with interfaces that happen to have messages with the same name that are used in a client-to-server direction, then the message broker requires that the destinations be differentiated. A port `MappingSuffix` mark will specify a suffix string that will be appended to all generated destination annotations for that port's message receptors.  That suffix must be appended to the message name when a client sends any message destined for the marked port
+If different marked ports are formalized with interfaces that happen to have messages with the same name that are used in a client-to-server direction, then the message broker requires that the destinations be differentiated. A port `MappingSuffix` mark will specify a suffix string that will be appended to all generated destination annotations for that port's message receptors.  That suffix must be appended to the message name when a client sends any message destined for the marked port 
+
+ ex:
+ Components::CarparkControl::Exit,MappingSuffix,Port,Exit
+ Components::CarparkControl::Payer,MappingSuffix,Port,Payer
+
+Both `Exit` and `Payer` ports interfaces define a `TicketCollected` message; the Exit port generates an `/app/TicketCollectedExit` destination.
  
 To support these capabilities, add the following to the application's `gen/features.mark` file:
 
